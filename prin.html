@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <title>cuarto</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            position: relative;
+            background-color: whitesmoke;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+        }
+
+        #imagen1 {
+            width: 100vw;
+            height: 100vh;
+            object-fit: cover;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: -1;
+        }
+
+        .overlay {
+            position: absolute;
+            width: 10%;
+            height: auto;
+            object-fit: contain;
+        }
+
+        #imagen2 { left: 4vw; top: 46vh; width: 15vw; }
+        #imagen3 { right: 4vw; top: 46vh; width: 16vw; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <img src="prin3.pdf" alt="imagen1" id="imagen1">
+        <a href="fin1.html"><img src="1n.png" alt="1" id="imagen2" class="overlay"></a>
+        <a href="fin2.html"><img src="2n.png" alt="2" id="imagen3" class="overlay"></a>
+    </div>
+    <audio id="audio" src="a2.mp3"></audio>
+    <script>
+        const audio = document.getElementById('audio');
+        let audioPlayed = false;
+
+        function tryPlayAudio() {
+            if (audioPlayed) return;
+            audio.play().then(() => {
+                audioPlayed = true;
+            }).catch((err) => {
+                console.warn("Autoplay blocked. Click anywhere to start audio.");
+            });
+        }
+        window.addEventListener('load', () => {
+            setTimeout(tryPlayAudio, 1000);
+        });
+        document.addEventListener('click', () => {
+            if (!audioPlayed) {
+                tryPlayAudio();
+            }
+        });
+    </script>
+</body>
+</html>

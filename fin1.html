@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Pixel Dissolve Reveal</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: whitesmoke;
+    }
+    canvas {
+      width: 100vw;
+      height: 100vh;
+      object-fit: cover;
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: -1;
+      image-rendering: pixelated;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="canvas2"></canvas> 
+  <canvas id="canvas1"></canvas> 
+
+  <script>
+    const img1 = new Image();
+    const img2 = new Image();
+
+    img1.src = 'fin1.jpg';
+    img2.src = 'fin2.jpg';
+
+    const canvas1 = document.getElementById('canvas1');
+    const canvas2 = document.getElementById('canvas2');
+    const ctx1 = canvas1.getContext('2d');
+    const ctx2 = canvas2.getContext('2d');
+
+    const PIXEL_SIZE = 19; 
+    let chunks = [];
+
+    Promise.all([
+      new Promise(res => img1.onload = res),
+      new Promise(res => img2.onload = res)
+    ]).then(() => {
+      const width = img1.width;
+      const height = img1.height;
+
+      canvas1.width = canvas2.width = width;
+      canvas1.height = canvas2.height = height;
+
+      ctx2.drawImage(img2, 0, 0); 
+      ctx1.drawImage(img1, 0, 0); 
+
+      
+      for (let y = 0; y < height; y += PIXEL_SIZE) {
+        for (let x = 0; x < width; x += PIXEL_SIZE) {
+          chunks.push({ x, y });
+        }
+      }
+
+      shuffle(chunks); 
+      
+      setTimeout(() => {
+      animatePixelDissolve();
+      }, 3000);
+    });
+
+    function animatePixelDissolve() {
+      const blocksPerFrame = 10; 
+
+      function draw() {
+        for (let i = 0; i < blocksPerFrame && chunks.length > 0; i++) {
+          const block = chunks.pop();
+          ctx1.clearRect(block.x, block.y, PIXEL_SIZE, PIXEL_SIZE);
+        }
+
+        if (chunks.length > 0) {
+          requestAnimationFrame(draw);
+        }
+      }
+
+      draw();
+    }
+
+    function shuffle(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+    }
+  </script>
+   <audio id="audio" src="a1.mp3"></audio>
+   <script>
+    const audio = document.getElementById('audio');
+    let audioPlayed = false;
+
+    function tryPlayAudio() {
+        if (audioPlayed) return;
+        audio.play().then(() => {
+            audioPlayed = true;
+        }).catch((err) => {
+            console.warn("Autoplay blocked. Click anywhere to start audio.");
+        });
+    }
+    window.addEventListener('load', () => {
+        setTimeout(tryPlayAudio, 2000);
+    });
+    document.addEventListener('click', () => {
+        if (!audioPlayed) {
+            tryPlayAudio();
+        }
+    });
+</script>
+</body>
+</html>
